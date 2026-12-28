@@ -1,0 +1,50 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Log Event",
+  "type": "object",
+  "required": [
+    "event_id",
+    "@timestamp",
+    "service",
+    "log_type",
+    "level",
+    "host",
+    "message"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "@timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "service": {
+      "type": "string"
+    },
+    "log_type": {
+      "type": "string",
+      "enum": ["access", "application", "system"]
+    },
+    "level": {
+      "type": "string",
+      "enum": ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+    },
+    "host": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "status_code": {
+      "type": ["integer", "null"]
+    },
+    "latency_ms": {
+      "type": ["integer", "null"]
+    },
+    "source_ip": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}
