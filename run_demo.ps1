@@ -39,7 +39,7 @@ Write-Host "=== 4. Configuration Kibana (Data View, Dashboard, Alerte) ==="
 
 Write-Host "=== 5. Exécution du pipeline de démonstration ==="
 & $Py -m src.producer.redis_producer --count 200 --interval 0
-& $Py -m scripts.simulate_incident --count 50
+& $Py -m scripts.simulate_incident --count 200
 & $Py -m src.consumer.redis_consumer --drain
 
 Write-Host "=== 6. Vérification des requêtes Elasticsearch ==="

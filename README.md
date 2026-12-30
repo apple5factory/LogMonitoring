@@ -22,7 +22,7 @@ Elasticsearch 8.17.2 (http://localhost:9200)
         │  Index quotidiens logs-events-YYYY.MM.DD + ILM (hot / warm / delete)
         ▼
 Kibana 8.17.2 (http://localhost:5601)
-        │  Data View + Dashboard + Alerte taux d'erreurs > 10% -> logs-alerts
+        │  Data View + Dashboard + Alerte taux d'erreurs > 55% -> logs-alerts
 ```
 
 ## Répartition du binôme
@@ -94,7 +94,7 @@ python -m src.consumer.redis_consumer
 python -m src.producer.redis_producer --count 1000 --interval 0
 
 # Simuler un incident (pic ERROR / CRITICAL)
-python -m scripts.simulate_incident --count 150
+python -m scripts.simulate_incident --count 200
 
 # Exécuter les 5 requêtes d'analyse
 python -m queries.run_queries

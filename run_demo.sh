@@ -34,7 +34,7 @@ echo "=== 4. Configuration Kibana (Data View, Dashboard, Alerte) ==="
 
 echo "=== 5. Exécution du pipeline de démonstration ==="
 "$PY" -m src.producer.redis_producer --count 200 --interval 0
-"$PY" -m scripts.simulate_incident --count 50
+"$PY" -m scripts.simulate_incident --count 200
 "$PY" -m src.consumer.redis_consumer --drain
 
 echo "=== 6. Vérification des requêtes Elasticsearch ==="

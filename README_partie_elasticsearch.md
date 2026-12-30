@@ -62,7 +62,7 @@ Exécutables et vérifiables via `python -m queries.run_queries` :
 
 1. `01_errors_5xx_by_service.json` : erreurs HTTP `500..599` agrégées par `service` et `status_code`.
 2. `02_latency_p95_by_service.json` : percentiles de latence (`p50`, `p95`, `p99`) et moyenne par `service` sur les logs `access`.
-3. `03_suspicious_ips.json` : top `source_ip` générant des erreurs HTTP (`status_code >= 400`) avec détail des codes et services.
+3. `03_suspicious_ips.json` : top `source_ip` générant les codes HTTP `401` et `403` (produits uniquement par les IP suspectes dans le générateur) avec détail des codes et services.
 4. `04_error_rate_over_time.json` : `date_histogram` sur `@timestamp` avec `bucket_script` calculant `(ERROR + CRITICAL) * 100 / total`.
 5. `05_incident_root_cause.json` : recherche ciblée par `service`, fenêtre `@timestamp` et `level` (`ERROR`, `CRITICAL`) triée par date décroissante.
 
@@ -71,5 +71,5 @@ Exécutables et vérifiables via `python -m queries.run_queries` :
 ## 6. Kibana & Alerting (`kibana/`)
 
 - **`kibana/setup_kibana.py`** : crée via API REST le Data View `logs-events-dv` (`logs-events-*`), 5 visualisations (erreurs 5xx, latence p95, série temporelle par niveau, top IP en erreur, répartition par niveau), le dashboard `dashboard-log-monitoring`, puis exporte l'ensemble dans `kibana/logmonitoring_dashboard.ndjson`.
-- **`kibana/setup_alert.py`** : crée un connecteur `.index` (index cible `logs-alerts`, compatible licence Basic gratuite) et la règle `logs.alert.document.count` en mode ratio (`(ERROR + CRITICAL) / total > ALERT_ERROR_RATE_THRESHOLD %` sur 5 minutes, évaluée toutes les minutes).
-- **`scripts/simulate_incident.py`** : génère un pic d'erreurs `ERROR`/`CRITICAL` sur `payment-service` et `500`/`503` sur `api-service` pour déclencher réellement l'alerte.
+- **`kibana/setup_alert.py`** : crée un connecteur `.index` (index cible `logs-alerts`, compatible licence Basic gratuite) et la règle Elasticsearch query (`.es-query` en **ES|QL**) calculant `(ERROR + CRITICAL) * 100.0 / total > ALERT_ERROR_RATE_THRESHOLD` (`55 %` par défaut, le trafic normal générant ~35–37 % d'erreurs) sur une fenêtre glissante de 5 minutes, évaluée toutes les minutes.
+- **`scripts/simulate_incident.py`** : génère un pic d'erreurs `ERROR`/`CRITICAL` (`--count 200` par défaut en démo) sur `payment-service` et `500`/`503` sur `api-service` pour dépasser le seuil de 55 % et déclencher l'alerte.

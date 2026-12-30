@@ -16,7 +16,7 @@ Ce guide résume l'essentiel pour présenter et défendre le projet à l'oral de
    - Il indexe le lot en bulk dans Elasticsearch en utilisant `event_id` comme `_id` du document.
    - Il inspecte chaque réponse du bulk et n'envoie `XACK` à Redis que pour les documents réellement confirmés (status 2xx).
 5. **Stockage & Cycle de vie** (Elasticsearch 8.17.2) : le template `logs-events-template` applique le mapping strict (`keyword`, `date`, `integer`, `ip`, `text`), `0` réplica (nœud unique) et la politique ILM `logs-events-ilm-policy` (`hot` → `warm` à 7j → `delete` à 30j, sans rollover).
-6. **Visualisation & Alerte** (Kibana 8.17.2) : le Data View `logs-events-*` alimente le dashboard. La règle d'alerte vérifie toutes les minutes si `(ERROR + CRITICAL) / total > 10 %` sur les 5 dernières minutes et écrit un document d'alerte dans l'index `logs-alerts`.
+6. **Visualisation & Alerte** (Kibana 8.17.2) : le Data View `logs-events-*` alimente le dashboard. La règle d'alerte ES|QL vérifie toutes les minutes si `(ERROR + CRITICAL) / total > 55 %` sur les 5 dernières minutes (seuil choisi au-dessus des ~35–37 % d'erreurs du trafic normal) et écrit un document d'alerte dans l'index `logs-alerts`.
 
 ---
 
@@ -46,7 +46,7 @@ Ce guide résume l'essentiel pour présenter et défendre le projet à l'oral de
 3. Ouvrir Kibana (`http://localhost:5601`) → **Dashboard LogMonitoring** : montrer les erreurs 5xx par service, la latence p95, les IP suspectes (`192.168.1.200`, `192.168.1.201`).
 4. Simuler un incident en direct :
    ```bash
-   python -m scripts.simulate_incident --count 150
+   python -m scripts.simulate_incident --count 200
    python -m src.consumer.redis_consumer --drain
    ```
 5. Exécuter `python -m queries.run_queries` pour isoler en quelques secondes la cause racine sur `payment-service` (`Database connection failed during checkout`).
@@ -81,8 +81,8 @@ Ce guide résume l'essentiel pour présenter et défendre le projet à l'oral de
 12. **Comment mesurez-vous le p95 de latence dans Elasticsearch ?**
     Avec l'agrégation `percentiles` (`"percents": [95]`) sur le champ `latency_ms`, filtrée sur `log_type: "access"` (car `latency_ms` vaut `null` pour `application` et `system`).
 13. **Comment détectez-vous les IP suspectes ?**
-    On filtre les logs `access` ayant `status_code >= 400`, puis on agrège par `terms` sur `source_ip` trié par volume décroissant (`192.168.1.200` et `192.168.1.201` ressortent en tête).
-14. **Comment votre alerte calcule-t-elle le taux d'erreurs > 10 % ?**
-    La règle `logs.alert.document.count` en mode ratio divise le nombre de documents `level: ERROR` ou `CRITICAL` par le total des documents sur une fenêtre glissante de 5 minutes, et déclenche si le ratio dépasse `0.10`.
+    Dans le générateur, seules les IP suspectes (`192.168.1.200` et `192.168.1.201`) produisent les codes HTTP `401` et `403`. On filtre donc sur `status_code` dans `[401, 403]`, puis on agrège par `terms` sur `source_ip` : seules ces deux IP ressortent.
+14. **Comment votre alerte calcule-t-elle le taux d'erreurs > 55 % ?**
+    La règle `.es-query` exécute une requête **ES|QL** sur `logs-events-*` sur les 5 dernières minutes (`STATS total = COUNT(*), errors = COUNT(*) WHERE level IN ("ERROR", "CRITICAL")`, puis `EVAL error_rate_pct = ROUND((errors * 100.0) / total, 2)`). Elle déclenche l'action `.index` vers `logs-alerts` dès que `error_rate_pct > 55` (seuil supérieur aux ~35–37 % d'erreurs du trafic normal).
 15. **Quelle est la limite principale de ce pipeline en production ?**
     Un seul nœud Elasticsearch sans réplica (pas de haute disponibilité matérielle) et un seul consumer Python (qu'on peut toutefois scaler horizontalement en ajoutant d'autres consumers dans le même groupe `logs-indexer`).

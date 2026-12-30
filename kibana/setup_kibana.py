@@ -97,7 +97,7 @@ def create_visualizations_and_dashboard() -> list[str]:
                         "id": "2",
                         "enabled": True,
                         "type": "terms",
-                        "params": {"field": "service", "orderBy": "1", "order": "desc", "size": 10},
+                        "params": {"field": "service", "orderBy": "_term", "order": "asc", "size": 10},
                         "schema": "segment",
                     },
                 ],
@@ -123,7 +123,7 @@ def create_visualizations_and_dashboard() -> list[str]:
                         "id": "2",
                         "enabled": True,
                         "type": "terms",
-                        "params": {"field": "service", "orderBy": "1", "order": "desc", "size": 10},
+                        "params": {"field": "service", "orderBy": "_term", "order": "asc", "size": 10},
                         "schema": "segment",
                     },
                 ],
@@ -160,9 +160,9 @@ def create_visualizations_and_dashboard() -> list[str]:
         },
         {
             "id": "viz-suspicious-ips",
-            "title": "Top IP sources en erreur (4xx/5xx)",
+            "title": "Top IP suspectes (codes 401 / 403)",
             "visState": {
-                "title": "Top IP sources en erreur (4xx/5xx)",
+                "title": "Top IP suspectes (codes 401 / 403)",
                 "type": "table",
                 "aggs": [
                     {"id": "1", "enabled": True, "type": "count", "params": {}, "schema": "metric"},
@@ -176,7 +176,7 @@ def create_visualizations_and_dashboard() -> list[str]:
                 ],
                 "params": {"perPage": 10, "showPartialRows": False, "showTotal": True},
             },
-            "query": "status_code >= 400",
+            "query": "status_code: (401 or 403)",
         },
         {
             "id": "viz-logs-by-level",

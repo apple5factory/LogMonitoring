@@ -9,10 +9,8 @@
           }
         },
         {
-          "range": {
-            "status_code": {
-              "gte": 400
-            }
+          "terms": {
+            "status_code": [401, 403]
           }
         }
       ]
