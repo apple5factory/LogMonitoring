@@ -1,0 +1,33 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "status_code": {
+              "gte": 500,
+              "lte": 599
+            }
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "errors_5xx_by_service": {
+      "terms": {
+        "field": "service",
+        "size": 20
+      },
+      "aggs": {
+        "by_status_code": {
+          "terms": {
+            "field": "status_code",
+            "size": 10
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "size": 0,
+  "query": {
+    "match_all": {}
+  },
+  "aggs": {
+    "error_rate_over_time": {
+      "date_histogram": {
+        "field": "@timestamp",
+        "fixed_interval": "1m",
+        "min_doc_count": 1
+      },
+      "aggs": {
+        "error_count": {
+          "filter": {
+            "terms": {
+              "level": ["ERROR", "CRITICAL"]
+            }
+          }
+        },
+        "total_count": {
+          "value_count": {
+            "field": "event_id"
+          }
+        },
+        "error_rate_pct": {
+          "bucket_script": {
+            "buckets_path": {
+              "errors": "error_count._count",
+              "total": "total_count"
+            },
+            "script": "params.total > 0 ? (params.errors * 100.0 / params.total) : 0"
+          }
+        }
+      }
+    }
+  }
+}

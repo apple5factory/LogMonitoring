@@ -1,0 +1,40 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "term": {
+            "log_type": "access"
+          }
+        },
+        {
+          "exists": {
+            "field": "latency_ms"
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "latency_by_service": {
+      "terms": {
+        "field": "service",
+        "size": 20
+      },
+      "aggs": {
+        "latency_percentiles": {
+          "percentiles": {
+            "field": "latency_ms",
+            "percents": [50, 95, 99]
+          }
+        },
+        "avg_latency": {
+          "avg": {
+            "field": "latency_ms"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "exists": {
+            "field": "source_ip"
+          }
+        },
+        {
+          "range": {
+            "status_code": {
+              "gte": 400
+            }
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "suspicious_ips": {
+      "terms": {
+        "field": "source_ip",
+        "size": 20,
+        "order": {
+          "_count": "desc"
+        }
+      },
+      "aggs": {
+        "status_codes": {
+          "terms": {
+            "field": "status_code",
+            "size": 10
+          }
+        },
+        "services": {
+          "terms": {
+            "field": "service",
+            "size": 10
+          }
+        }
+      }
+    }
+  }
+}
